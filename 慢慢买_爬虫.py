@@ -1,17 +1,13 @@
 # !coding=utf-8
 import requests
 import re
-import json
 import datetime
 import time
 import pandas as pd
-from requests.packages.urllib3.exceptions import InsecureRequestWarning
 import string
 import webbrowser
 import os
 
-
-requests.packages.urllib3.disable_warnings(InsecureRequestWarning)
 
 
 def clean_filename(title, max_length=30):
@@ -33,14 +29,9 @@ def mmm(item):
     url = 'https://apapia.manmanbuy.com/ChromeWidgetServices/WidgetServices.ashx'
     s = requests.session()
     headers = {
-        'Host': 'apapia.manmanbuy.com',
         'Content-Type': 'application/x-www-form-urlencoded; charset=utf-8',
-        'Proxy-Connection': 'close',
-        'Cookie': 'ASP.NET_SessionId=uwhkmhd023ce0yx22jag2e0o;',
         'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 10_3_3 like Mac OS X) AppleWebKit/603.3.8 (KHTML, like Gecko) Mobile/14G60 mmbWebBrowse',
-        'Content-Length': '457',
         'Accept-Encoding': 'gzip',
-        'Connection': 'close',
     }
     postdata = 'c_devid=2C5039AF-99D0-4800-BC36-DEB3654D202C&username=&qs=true&c_engver=1.5.0&c_devtoken=&c_devmodel=iPhone%20SE&c_contype=wifi&' \
                't=1537348981671&c_win=w_320_h_568&p_url={}&' \
@@ -50,8 +41,9 @@ def mmm(item):
     s.headers.update(headers)
 
     try:
-        req = s.get(url=url, data=postdata, verify=False).text
-        js = json.loads(req)
+        with s.get(url=url, data=postdata, timeout=15) as response:
+            response.raise_for_status()
+            js = response.json()
         title = js['single']['title']
         jiagequshi = js['single']['jiagequshi']
         lowerPrice = js['single']['lowerPrice']
@@ -97,11 +89,14 @@ def mmm(item):
         df.loc[:, "itemurl_商品链接"] = itemurl
         safe_title = clean_filename(title)
         os.makedirs("data", exist_ok=True)
-        df.to_csv(f'data/{safe_title}.csv', index=False, mode='a', encoding="GB18030")
+        output = os.path.join("data", f"{safe_title}.csv")
+        df.to_csv(output, index=False, mode="a", header=not os.path.exists(output), encoding="GB18030")
         print(f"数据抓取成功，已保存为：{safe_title}.csv")
     except Exception as e:
         print("获取失败，请确认网址是否正确或该商品是否有历史价格信息。")
         print("错误详情：", e)
+    finally:
+        s.close()
 
 
 def main():
