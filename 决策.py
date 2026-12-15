@@ -1,8 +1,8 @@
 import csv
+import math
 import os
 import pandas as pd
 from datetime import datetime
-import numpy as np
 
 _ROOT = os.path.dirname(os.path.abspath(__file__))
 price_file = os.path.join(_ROOT, "analysis", "daily_average_price_all_products.csv")
@@ -104,10 +104,12 @@ while True:
             break
 
     try:
-        date_str, price_str, brand = user_input.split(",")
+        date_str, price_str, brand = (field.strip() for field in user_input.split(","))
         purchase_date = datetime.strptime(date_str + ".2025", "%m.%d.%Y")
         box_price = float(price_str)
-    except Exception as e:
+        if not math.isfinite(box_price) or box_price <= 0:
+            raise ValueError("箱价必须是有限的正数")
+    except ValueError as e:
         print(f"输入格式错误，请按规定格式重新输入，错误信息：{e}")
         continue
 

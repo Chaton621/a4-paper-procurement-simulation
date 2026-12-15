@@ -109,18 +109,23 @@ def update_boxplot(_):
     Input("product-selector", "value")
 )
 def update_images(product_name):
+    if product_name not in product_names:
+        return None, None
+
     trend_path = os.path.join(analysis_folder, product_name, "price_trend.png")
     fft_path = os.path.join(analysis_folder, product_name, "fourier_spectrum.png")
 
-    trend_uri = f"data:image/png;base64,{base64_image(trend_path)}"
-    fft_uri = f"data:image/png;base64,{base64_image(fft_path)}"
-    return trend_uri, fft_uri
+    return image_uri(trend_path), image_uri(fft_path)
 
-def base64_image(image_path):
-    with open(image_path, "rb") as f:
-        return base64.b64encode(f.read()).decode("utf-8")
+def image_uri(image_path):
+    try:
+        with open(image_path, "rb") as f:
+            encoded = base64.b64encode(f.read()).decode("ascii")
+    except FileNotFoundError:
+        return None
+    return f"data:image/png;base64,{encoded}"
 
 # 启动服务
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run()
 
