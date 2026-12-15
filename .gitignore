@@ -1,3 +1,6 @@
 .venv/
 __pycache__/
 *.py[cod]
+results/
+/*_大项目报告.docx
+/*_大项目报告.pdf
